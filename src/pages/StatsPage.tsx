@@ -10,6 +10,7 @@ import {supabase} from '../lib/supabase';
 import {fullName, positionLabel} from '../lib/utils';
 import {useRealtimeInvalidation} from '../hooks/useRealtime';
 import {useState} from 'react';
+import {comparePlayerStats, hasPlayerStats} from '../lib/playerStatsRank';
 
 const achievementDefs = [
   {key: 'first_match', title: 'משחק ראשון', desc: 'הופעה ראשונה ב־TEAMUP', test: (p: any) => p.games >= 1},
@@ -41,6 +42,7 @@ export default function StatsPage() {
       const firstError = membersResult.error || statsResult.error || monthlyResult.error || monthlyGoalsResult.error || allGoalsResult.error || cleanSheetsResult.error;
       if (firstError) throw firstError;
       const statsMap = new Map((statsResult.data || []).map((row: any) => [row.user_id, row]));
+      const goalsMap = new Map<string, number>((allGoalsResult.data || []).map((row: any) => [row.user_id, Number(row.goals || 0)]));
       const avatarMap = new Map((membersResult.data || []).map((row: any) => [row.user_id, row.profiles?.avatar_url]));
       const withAvatars = (rows: any[] | null) => (rows || []).map(row => ({...row, avatar_url: avatarMap.get(row.user_id)}));
       const rows = (membersResult.data || []).map((member: any) => {
@@ -52,6 +54,7 @@ export default function StatsPage() {
           ratingCount: Number(stats?.rating_count || 0),
           mvp: Number(stats?.mvp_count || 0),
           games: Number(stats?.games_count || 0),
+          goals: goalsMap.get(member.user_id) || 0,
         };
       });
       return {
@@ -76,6 +79,7 @@ export default function StatsPage() {
 
   const rows = data?.rows || [];
   const byRating = rows.filter((player) => player.ratingCount > 0).sort((a, b) => b.rating - a.rating || b.ratingCount - a.ratingCount || a.id.localeCompare(b.id));
+  const byOverall = rows.filter(hasPlayerStats).sort(comparePlayerStats);
   const byMvp = rows.slice().sort((a, b) => b.mvp - a.mvp || b.rating - a.rating || a.id.localeCompare(b.id));
   const byGames = rows.slice().sort((a, b) => b.games - a.games || b.rating - a.rating || a.id.localeCompare(b.id));
   const monthly: any = data?.monthly;
@@ -88,9 +92,10 @@ export default function StatsPage() {
     .filter((entry): entry is {player: typeof rows[number];achievement: typeof achievementDefs[number]} => Boolean(entry.achievement))
     .slice(0, 5);
   const highlights = [
-    {title: 'הדירוג הגבוה', player: byRating[0], value: byRating[0]?.rating.toFixed(2) || '0.00'},
-    {title: 'מלך ה־MVP', player: byMvp[0], value: byMvp[0]?.mvp || 0},
-    {title: 'מלך ההופעות', player: byGames[0], value: byGames[0]?.games || 0},
+    {title: 'הכי הרבה דירוגים', player: rows.slice().sort((a, b) => b.ratingCount - a.ratingCount || a.id.localeCompare(b.id)).find(player => player.ratingCount > 0), value: rows.reduce((max, player) => Math.max(max, player.ratingCount), 0)},
+    {title: 'מלך ה־MVP', player: byMvp[0]?.mvp ? byMvp[0] : undefined, value: byMvp[0]?.mvp || 0},
+    {title: 'מלך ההופעות', player: byGames[0]?.games ? byGames[0] : undefined, value: byGames[0]?.games || 0},
+    {title: 'מלך השערים', player: byOverall.slice().sort((a, b) => b.goals - a.goals || a.id.localeCompare(b.id)).find(player => player.goals > 0), value: Math.max(0, ...rows.map(player => player.goals))},
   ];
 
   return <div className="stats-page stats-page-v2">
@@ -100,7 +105,7 @@ export default function StatsPage() {
         <h1>המספרים של {g?.group.name}</h1>
         <p>רק משחקים שהסתיימו, שערים מאושרים וזכיית MVP אחת למשחק.</p>
       </div>
-      <div className="stats-hero-numbers"><span><strong>{rows.length}</strong>שחקנים פעילים</span><span><strong>{totalAppearances}</strong>סך הופעות</span><span><strong>{byRating[0]?.rating.toFixed(1) || '—'}</strong>דירוג מוביל</span></div>
+      <div className="stats-hero-numbers"><span><strong>{rows.length}</strong>שחקנים פעילים</span><span><strong>{totalAppearances}</strong>סך הופעות</span><span><strong>{byOverall.length}</strong>שחקנים עם הישגים</span></div>
     </Card>
 
     <div className="segmented stats-view-tabs" role="tablist" aria-label="תקופת הסטטיסטיקות">
@@ -110,7 +115,7 @@ export default function StatsPage() {
     </div>
 
     {view === 'month' && (monthly || topGoals) && <section className="stats-awards-grid">
-      {monthly && <Card className="player-of-month"><div><span>שחקן החודש</span><h2>{monthly.first_name} {monthly.last_name}</h2><p>דירוגים, זכיות MVP והופעות במשחקים שהסתיימו</p></div><div className="month-score"><strong>{Math.round(Number(monthly.score))}</strong><span>נקודות</span></div></Card>}
+      {monthly && <Card className="player-of-month"><div><span>שחקן החודש</span><h2>{monthly.first_name} {monthly.last_name}</h2><p>משחקים, דירוגים שהתקבלו, שערים מאושרים וזכיות MVP · נקודה לדירוג, 2 למשחק, 3 לשער, 5 ל-MVP</p></div><div className="month-score"><strong>{Math.round(Number(monthly.score))}</strong><span>נקודות</span></div></Card>}
       {topGoals && <Card className="player-of-month goal-award"><div><span>מלך השערים החודשי</span><h2>{topGoals.first_name} {topGoals.last_name}</h2><p>רק שערים מאושרים נכנסים לחישוב</p></div><div className="month-score"><strong>{topGoals.goals}</strong><span>שערים</span></div></Card>}
     </section>}
 
@@ -128,9 +133,9 @@ export default function StatsPage() {
     </Card>}
 
     {view === 'all' && <Card className="stats-list-card">
-      <div className="section-title"><div><h2>חמישיית המובילים</h2><p>הדירוג קודם; בשוויון מספר הדירוגים מכריע.</p></div><Badge>{Math.min(5, byRating.length)} שחקנים</Badge></div>
-      <div className="leaderboard-table">{byRating.slice(0, 5).map((player, index) => <Link to={`/players/${player.id}`} key={player.id} className="leader-row"><b>{index + 1}</b><PlayerAvatar profile={player.profile}/><div><strong className={player.id === user?.id ? 'goal-scorer-me' : undefined}>{fullName(player.profile)}</strong><span>{(player.profile?.preferred_positions?.length ? player.profile.preferred_positions : [player.profile?.preferred_position]).filter(Boolean).map(positionLabel).join(' · ') || 'שחקן'}</span></div><div className="leader-stats"><span data-label="דירוג">{player.rating.toFixed(2)}</span><span data-label="MVP">{player.mvp}</span><span data-label="משחקים">{player.games}</span></div></Link>)}</div>
-      {!byRating.length && <p className="empty-inline">עדיין אין שחקנים שקיבלו דירוג.</p>}
+      <div className="section-title"><div><h2>חמישיית המובילים</h2><p>נקודה לדירוג שהתקבל, 2 למשחק, 3 לשער ו-5 לזכיית MVP.</p></div><Badge>{Math.min(5, byOverall.length)} שחקנים</Badge></div>
+      <div className="leaderboard-table">{byOverall.slice(0, 5).map((player, index) => <Link to={`/players/${player.id}`} key={player.id} className="leader-row"><b>{index + 1}</b><PlayerAvatar profile={player.profile}/><div><strong className={player.id === user?.id ? 'goal-scorer-me' : undefined}>{fullName(player.profile)}</strong><span>{(player.profile?.preferred_positions?.length ? player.profile.preferred_positions : [player.profile?.preferred_position]).filter(Boolean).map(positionLabel).join(' · ') || 'שחקן'}</span></div><div className="leader-stats"><span data-label="דירוגים">{player.ratingCount}</span><span data-label="משחקים">{player.games}</span><span data-label="שערים">{player.goals}</span><span data-label="MVP">{player.mvp}</span></div></Link>)}</div>
+      {!byOverall.length && <p className="empty-inline">עדיין אין הישגים להצגה.</p>}
       <RatingLeadersDialog rows={byRating}/>
     </Card>}
   </div>;
