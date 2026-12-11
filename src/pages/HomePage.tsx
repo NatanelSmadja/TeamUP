@@ -46,7 +46,8 @@ export default function HomePage() {
         ]);
         if (error) throw error;
         if (guestsError) throw guestsError;
-        for (const registration of (regs || []) as Registration[]) (regsByMatch[registration.match_id] ??= []).push(registration);
+        const activeIds = new Set((members || []).filter((member: any) => member.profiles?.lifecycle_status !== 'archived').map((member: any) => member.user_id));
+        for (const registration of (regs || []) as Registration[]) if (activeIds.has(registration.user_id)) (regsByMatch[registration.match_id] ??= []).push(registration);
         for (const guest of guests || []) guestCountByMatch[guest.match_id] = (guestCountByMatch[guest.match_id] || 0) + 1;
       }
       let openRatings: any[] = [];
@@ -57,7 +58,7 @@ export default function HomePage() {
         openRatings = ratingMatches.filter((match: any) => allowedMatches.has(match.id));
       }
       const statMap = new Map((stats || []).map((row: any) => [row.user_id, row]));
-      const players = (members || []).map((member: any) => {
+      const players = (members || []).filter((member: any) => member.profiles?.lifecycle_status !== 'archived').map((member: any) => {
         const stat: any = statMap.get(member.user_id);
         const rating = Number(stat?.avg_rating ?? member.profiles.base_rating ?? 3);
         return {...member, id: member.user_id, mvp: Number(stat?.mvp_count || 0), games: Number(stat?.games_count || 0), goals: Number((goalLeaders || []).find((row: any) => row.user_id === member.user_id)?.goals || 0), ratingCount: Number(stat?.rating_count || 0), rating, avg_rating: rating, rating_count: Number(stat?.rating_count || 0)};
@@ -80,7 +81,7 @@ export default function HomePage() {
       };
     },
   });
-  useRealtimeInvalidation(`v3home-${g?.group.id}`, ['profiles', 'matches', 'match_registrations', 'match_guests', 'weekly_polls', 'availability_votes', 'weekly_poll_responses', 'activity_events', 'player_public_stats', 'goal_events'], [key], !!g);
+  useRealtimeInvalidation(`v3home-${g?.group.id}`, ['profiles', 'group_members', 'matches', 'match_registrations', 'match_guests', 'weekly_polls', 'availability_votes', 'weekly_poll_responses', 'activity_events', 'player_public_stats', 'goal_events'], [key], !!g);
 
   const featured = data?.matches[0];
   const featuredRegs = featured ? data?.regsByMatch[featured.id] || [] : [];

@@ -36,7 +36,7 @@ export default function RatingsPage() {
       if (error) throw error;
       if (statsError) throw statsError;
       const statsMap = new Map((stats || []).map((row: any) => [row.user_id, row]));
-      return (members || []).map((member: any) => {
+      return (members || []).filter((member: any) => member.profiles?.lifecycle_status !== 'archived').map((member: any) => {
         const stat: any = statsMap.get(member.user_id);
         return {
           id: member.user_id,
@@ -78,10 +78,13 @@ export default function RatingsPage() {
       if (error) throw error;
       const ids = (registrations || []).map((registration: any) => registration.user_id);
       if (!ids.length) return [];
-      const {data: profiles, error: profileError} = await supabase.from('profiles').select('id,first_name,last_name,preferred_positions,preferred_position,avatar_url').in('id', ids);
+      const {data: profiles, error: profileError} = await supabase.from('profiles').select('id,first_name,last_name,preferred_positions,preferred_position,avatar_url').in('id', ids).eq('lifecycle_status', 'active');
+      const {data: activeMembers, error: membersError} = await supabase.from('group_members').select('user_id').eq('group_id', groupSession!.group.id).eq('status', 'active').in('user_id', ids);
       if (profileError) throw profileError;
+      if (membersError) throw membersError;
+      const activeIds = new Set((activeMembers || []).map(member => member.user_id));
       const profileMap = new Map((profiles || []).map((profile: any) => [profile.id, profile]));
-      return ids.map((id: string) => ({user_id: id, profiles: profileMap.get(id)})).filter((player) => player.profiles) as Player[];
+      return ids.filter((id: string) => activeIds.has(id)).map((id: string) => ({user_id: id, profiles: profileMap.get(id)})).filter((player) => player.profiles) as Player[];
     },
   });
 
@@ -107,8 +110,8 @@ export default function RatingsPage() {
 
   useRealtimeInvalidation(
     `ratings-${groupSession?.group.id}`,
-    ['profiles', 'player_ratings', 'mvp_votes', 'player_public_stats', 'matches'],
-    [['ratings', groupSession?.group.id], ['open-ratings', groupSession?.group.id, user?.id], ['my-ratings', active?.id, user?.id]],
+    ['profiles', 'group_members', 'player_ratings', 'mvp_votes', 'player_public_stats', 'matches'],
+    [['ratings', groupSession?.group.id], ['open-ratings', groupSession?.group.id, user?.id], ['my-ratings', active?.id, user?.id], ['rating-players', active?.id, user?.id]],
     !!groupSession,
   );
 

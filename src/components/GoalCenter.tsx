@@ -66,7 +66,8 @@ export function GoalCenter({match,registrations}:{match:Match;registrations:Regi
  const cancel=useMutation({mutationFn:async(goalId:string)=>{const {error}=await supabase.rpc('cancel_approved_goal',{p_goal_id:goalId,p_reason:'בוטל ממסך המשחק'});if(error)throw error},onSuccess:()=>{toast.success('השער בוטל ונשמר בהיסטוריה');refresh()},onError:(e:any)=>toast.error(e.message)});
  const markAll=useMutation({mutationFn:async()=>{const {error}=await supabase.rpc('set_match_attendance',{p_match_id:match.id,p_user_id:null,p_attended:true});if(error)throw error},onSuccess:()=>{toast.success('כל הרשומים סומנו כנוכחים. אפשר לדווח שערים');refresh()},onError:(e:any)=>toast.error(e.message)});
 
- const events=data?.events||[];
+ const visibleIds=new Set(registrations.map(registration=>registration.user_id));
+ const events=(data?.events||[]).filter(event=>visibleIds.has(event.scorer_user_id));
  const approved=events.filter(e=>e.status==='approved');
  const pending=events.filter(e=>e.status==='pending');
  const scores=useMemo(()=>{

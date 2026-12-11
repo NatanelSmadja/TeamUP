@@ -43,9 +43,9 @@ export default function StatsPage() {
       if (firstError) throw firstError;
       const statsMap = new Map((statsResult.data || []).map((row: any) => [row.user_id, row]));
       const goalsMap = new Map<string, number>((allGoalsResult.data || []).map((row: any) => [row.user_id, Number(row.goals || 0)]));
-      const avatarMap = new Map((membersResult.data || []).map((row: any) => [row.user_id, row.profiles?.avatar_url]));
-      const withAvatars = (rows: any[] | null) => (rows || []).map(row => ({...row, avatar_url: avatarMap.get(row.user_id)}));
-      const rows = (membersResult.data || []).map((member: any) => {
+      const avatarMap = new Map((membersResult.data || []).filter((row: any) => row.profiles?.lifecycle_status !== 'archived').map((row: any) => [row.user_id, row.profiles?.avatar_url]));
+      const withAvatars = (rows: any[] | null) => (rows || []).filter(row => avatarMap.has(row.user_id)).map(row => ({...row, avatar_url: avatarMap.get(row.user_id)}));
+      const rows = (membersResult.data || []).filter((member: any) => member.profiles?.lifecycle_status !== 'archived').map((member: any) => {
         const stats: any = statsMap.get(member.user_id);
         return {
           id: member.user_id,
@@ -69,7 +69,7 @@ export default function StatsPage() {
 
   useRealtimeInvalidation(
     `v2stats-${g?.group.id}`,
-    ['profiles', 'player_public_stats', 'match_registrations', 'player_ratings', 'mvp_votes', 'goal_events', 'match_clean_sheet_events', 'matches'],
+    ['profiles', 'group_members', 'player_public_stats', 'match_registrations', 'player_ratings', 'mvp_votes', 'goal_events', 'match_clean_sheet_events', 'matches'],
     [key],
     !!g,
   );

@@ -123,7 +123,9 @@ export default function MatchPage() {
         });
         throw matchError || new Error('המשחק לא נמצא או שאין לך גישה אליו');
       }
-      const [{data: regs, error: regsError}, {data: guests}, {data: teams, error: teamsError}] = await Promise.all([supabase.from('match_registrations').select('*,profiles!match_registrations_user_id_fkey(*)').eq('match_id', id).order('registered_at'), supabase.from('match_guests').select('*').eq('match_id', id).order('created_at'), supabase.from('teams').select('*,team_players(*,profiles(*),guest:match_guests!team_players_guest_id_fkey(*))').eq('match_id', id).eq('is_published', true).order('generation_version', {ascending: false}).order('team_number')]);
+      const [{data: regs, error: regsError}, {data: guests}, {data: teams, error: teamsError}, {data: activeMembers, error: membersError}] = await Promise.all([supabase.from('match_registrations').select('*,profiles!match_registrations_user_id_fkey(*)').eq('match_id', id).order('registered_at'), supabase.from('match_guests').select('*').eq('match_id', id).order('created_at'), supabase.from('teams').select('*,team_players(*,profiles(*),guest:match_guests!team_players_guest_id_fkey(*))').eq('match_id', id).eq('is_published', true).order('generation_version', {ascending: false}).order('team_number'), supabase.from('group_members').select('user_id,profiles(lifecycle_status)').eq('group_id', match.group_id).eq('status', 'active')]);
+      if (membersError) throw membersError;
+      const activeIds = new Set((activeMembers || []).filter((member: any) => member.profiles?.lifecycle_status !== 'archived').map((member: any) => member.user_id));
       if (regsError)
         console.warn('[TEAMUP match] Registrations were not available', {
           matchId: id,
@@ -138,9 +140,9 @@ export default function MatchPage() {
       const latest = rows.length ? Math.max(...rows.map((x: any) => x.generation_version)) : 0;
       return {
         match: match as Match,
-        regs: (regs || []) as Registration[],
+        regs: (regs || []).filter((registration: any) => activeIds.has(registration.user_id)) as Registration[],
         guests: (guests || []) as MatchGuest[],
-        teams: rows.filter((x: any) => x.generation_version === latest),
+        teams: rows.filter((x: any) => x.generation_version === latest).map((team: any) => ({...team, team_players: team.team_players.filter((player: any) => player.guest_id || activeIds.has(player.user_id))})),
       };
     },
   });
@@ -165,7 +167,7 @@ export default function MatchPage() {
       window.removeEventListener('keydown', closeOnEscape);
     };
   }, [nightModeOpen]);
-  useRealtimeInvalidation(`match-${id}`, ['profiles', 'matches', 'match_registrations', 'match_guests', 'teams', 'team_players', 'player_ratings', 'team_edit_history', 'goal_events', 'match_team_win_events', 'match_clean_sheet_events', 'match_round_timers'], [key, ['v2-home']], !!id);
+  useRealtimeInvalidation(`match-${id}`, ['profiles', 'group_members', 'matches', 'match_registrations', 'match_guests', 'teams', 'team_players', 'player_ratings', 'team_edit_history', 'goal_events', 'match_team_win_events', 'match_clean_sheet_events', 'match_round_timers'], [key, ['v2-home']], !!id);
   const canManageRegistrations = isSystemAdmin(profile) || (!!g && g.group.id === q.data?.match.group_id && canManage(g, 'manage_registrations'));
   const members = useQuery({
     queryKey: ['match-registration-members', q.data?.match.group_id],
