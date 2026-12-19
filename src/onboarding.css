@@ -14,6 +14,10 @@
 @media(prefers-reduced-motion:reduce){.coach-floating-welcome,.coach-floating-tour,.coach-character{animation:none}}
 .help-coach-hero{position:relative;overflow:visible;margin-top:80px;min-height:155px;padding-left:195px;background:linear-gradient(125deg,#33214f,#62419b);box-shadow:none;border:0}.help-coach-hero img{position:absolute;left:12px;bottom:0;width:auto;height:240px;max-width:34%;object-fit:contain;filter:drop-shadow(0 12px 12px rgba(0,0,0,.2));background:none;animation:coach-float 4s ease-in-out infinite}.help-continue{display:flex;align-items:center;gap:12px;width:100%;padding:17px;border:1px solid var(--line);border-radius:16px;background:var(--surface-raised);color:var(--text);text-align:right;cursor:pointer}.help-continue span{display:flex;flex-direction:column;gap:4px}.help-continue small{color:var(--muted)}.help-tutorial:hover,.help-checklist button:hover,.help-continue:hover{border-color:var(--brand)}@media(max-width:700px){.help-coach-hero{margin-top:55px;padding:20px 18px 20px 105px;min-height:140px}.help-coach-hero img{height:175px;max-width:36%;left:0}.help-coach-hero h1{font-size:1.4rem}}
 .coach-tour-layer{pointer-events:none}.coach-dim{pointer-events:auto}.coach-speech{pointer-events:auto}
+.coach-tour-layer[data-positioning="true"] .coach-dim,.coach-tour-layer[data-positioning="true"] .coach-highlight,.coach-tour-layer[data-positioning="true"] .coach-floating-tour{opacity:0;pointer-events:none}
+.coach-tour-layer[data-positioning="true"] .coach-floating-tour{visibility:hidden;animation:none}
+.coach-floating-tour,.coach-highlight,.coach-dim{transition:opacity .18s ease}
+@media(prefers-reduced-motion:reduce){.coach-floating-tour,.coach-highlight,.coach-dim{transition:none}}
 
 /* Keep the original transparent canvas at its natural aspect ratio. Its side padding is
    absorbed by the overlap with the bubble, so the visible character stays full height. */
@@ -31,5 +35,6 @@
  .coach-floating-tour .coach-tour-actions{bottom:-16px}.coach-floating-tour .coach-speech-head h2{font-size:1.16rem}.coach-floating-tour .coach-speech p{font-size:.88rem}
  .coach-welcome-layer{display:flex;align-items:flex-end;justify-content:center;padding:16px 16px max(24px,env(safe-area-inset-bottom,0px))}.coach-floating-welcome{max-height:calc(100dvh - 32px);overflow:visible}
 }
-@media(max-height:690px) and (max-width:700px){.coach-floating-tour,.coach-floating-welcome{--coach-size:clamp(155px,27dvh,210px)}.coach-floating-tour .coach-speech,.coach-floating-welcome .coach-speech{max-height:min(290px,calc(100dvh - var(--coach-size) - 24px - env(safe-area-inset-bottom,0px)))}}
+@media(max-height:690px) and (max-width:700px){.coach-floating-tour,.coach-floating-welcome{--coach-size:clamp(140px,24dvh,190px)}.coach-floating-tour .coach-speech,.coach-floating-welcome .coach-speech{max-height:min(200px,calc(100dvh - var(--coach-size) - 24px - env(safe-area-inset-bottom,0px)))}}
+@media(max-width:700px){.coach-floating-tour.coach-compact{--coach-size:clamp(140px,20dvh,190px)}.coach-floating-tour.coach-compact .coach-speech{max-height:min(170px,calc(100dvh - var(--coach-size) - 24px - env(safe-area-inset-bottom,0px)))}}
 @media(prefers-reduced-motion:reduce){.coach-floating-tour .coach-character,.coach-floating-welcome .coach-character{animation:none}}
