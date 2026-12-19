@@ -253,7 +253,7 @@ export default function AdminPage() {
       <div className="page-heading admin-page-heading">
         <div>
           <p>שליטה במשחקים, סקרים, הרשאות וחברי הקבוצה</p>
-          <h1>מרכז ניהול</h1>
+          <h1 data-tour="heading">מרכז ניהול</h1>
         </div>
         <div className="segmented">
           {canManageMatches && (
@@ -287,13 +287,13 @@ export default function AdminPage() {
       {tab === 'matches' && canManageMatches && (
         <>
           {canCreateMatch && (
-            <Button onClick={() => setOpen(!open)} title="פתיחת טופס ליצירת משחק">
+            <Button data-tour="admin-create" onClick={() => setOpen(!open)} title="פתיחת טופס ליצירת משחק">
               <Plus size={18} />
               משחק חדש
             </Button>
           )}
           {open && canCreateMatch && (
-            <Card className="form-card match-create-form">
+            <Card data-tour="admin-form" className="form-card match-create-form">
               <div className="form-card-header">
                 <h2>פתיחת הרשמה חדשה</h2>
                 <p>אפשר לפתוח כמה משחקים באותו שבוע. כל משחק נשמר ומופיע בנפרד.</p>
@@ -337,7 +337,7 @@ export default function AdminPage() {
                   </div>
                 </div>
               </div>
-              <div className="match-planning-section">
+              <div data-tour="admin-planning" className="match-planning-section">
                 <h3 className="field-group-title">תכנון שחקנים וקבוצות</h3>
                 <div className="form-grid triple">
                   <div>
@@ -359,7 +359,7 @@ export default function AdminPage() {
               </Button>
             </Card>
           )}
-          <div className="admin-match-list">
+          <div data-tour="admin-match-list" className="admin-match-list">
             {matches.map((m) => (
               <Card key={m.id}>
                 <div className="admin-match-row">

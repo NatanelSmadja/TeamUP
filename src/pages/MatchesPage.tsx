@@ -43,19 +43,19 @@ export default function MatchesPage() {
   const choose = (next: MatchView) => setParams(next === 'past' ? {view: 'past'} : {}, {replace: true});
 
   return <div className="matches-page unified-matches-page">
-    <div className="page-heading matches-heading"><div><p>המשחקים הקרובים וכל מה שכבר היה</p><h1>משחקים</h1></div></div>
-    <div className="segmented matches-view-tabs" role="tablist" aria-label="סינון משחקים">
+    <div className="page-heading matches-heading"><div><p>המשחקים הקרובים וכל מה שכבר היה</p><h1 data-tour="heading">משחקים</h1></div></div>
+    <div data-tour="matches-tabs" className="segmented matches-view-tabs" role="tablist" aria-label="סינון משחקים">
       <button className={view === 'upcoming' ? 'active' : ''} onClick={() => choose('upcoming')}>קרובים <span>{groups.upcoming.length}</span></button>
       <button className={view === 'past' ? 'active' : ''} onClick={() => choose('past')}>קודמים <span>{groups.past.length}</span></button>
     </div>
     {query.isLoading && <div className="list-skeleton" aria-label="טוען משחקים"><i/><i/><i/></div>}
     {query.isError && <Card className="empty-state"><h2>לא הצלחנו לטעון את המשחקים</h2><button onClick={() => query.refetch()}>ניסיון נוסף</button></Card>}
-    {!query.isLoading && !query.isError && <div className="matches-list">{rows.map((match) => {
+    {!query.isLoading && !query.isError && <div data-tour="matches-list" className="matches-list">{rows.map((match) => {
       const date = new Date(`${match.match_date}T12:00:00`);
       const myLabel = match.myStatus === 'confirmed' ? 'אני בפנים' : match.myStatus === 'waitlisted' ? 'בהמתנה' : null;
-      return <Link key={match.id} to={`/matches/${match.id}`} className="match-list-link"><Card className="match-list-card">
-        <div className="match-list-date"><strong>{date.toLocaleDateString('he-IL', {day: 'numeric'})}</strong><small>{date.toLocaleDateString('he-IL', {month: 'short'})}</small></div>
-        <div className="match-list-copy"><div><h2>{match.title}</h2><Badge>{statusLabel(match.status)}</Badge></div><p>{date.toLocaleDateString('he-IL', {weekday: 'long'})} · {match.start_time.slice(0, 5)}</p><span><MapPin size={14}/>{match.location || 'המיקום יעודכן'}</span>{myLabel && <em className={`my-match-status ${match.myStatus}`}>{myLabel}</em>}</div>
+      return <Link key={match.id} to={`/matches/${match.id}`} data-tour="match-open" className="match-list-link"><Card className="match-list-card">
+        <div data-tour="match-list-date" className="match-list-date"><strong>{date.toLocaleDateString('he-IL', {day: 'numeric'})}</strong><small>{date.toLocaleDateString('he-IL', {month: 'short'})}</small></div>
+        <div data-tour="match-list-details" className="match-list-copy"><div><h2>{match.title}</h2><Badge>{statusLabel(match.status)}</Badge></div><p>{date.toLocaleDateString('he-IL', {weekday: 'long'})} · {match.start_time.slice(0, 5)}</p><span><MapPin size={14}/>{match.location || 'המיקום יעודכן'}</span>{myLabel && <em className={`my-match-status ${match.myStatus}`}>{myLabel}</em>}</div>
         <ChevronLeft className="match-list-arrow"/>
       </Card></Link>;
     })}{!rows.length && <Card className="empty-state"><h2>{view === 'upcoming' ? 'אין כרגע משחק קרוב' : 'עוד אין משחקים קודמים'}</h2><p>{view === 'upcoming' ? 'משחק חדש יופיע כאן ברגע שהמנהל יפתח אותו.' : 'משחקים שהסתיימו יישמרו כאן.'}</p></Card>}</div>}

@@ -266,7 +266,7 @@ export default function GroupSettingsPage() {
             <div className="page-heading">
                 <div>
                     <p>מועדון, הצטרפות, בעלות ובקרה</p>
-                    <h1>הגדרות הקבוצה</h1>
+                    <h1 data-tour="heading">הגדרות הקבוצה</h1>
                 </div>
                 <Settings />
             </div>

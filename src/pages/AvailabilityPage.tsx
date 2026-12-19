@@ -52,7 +52,7 @@ export default function AvailabilityPage(){
  },onSuccess:()=>qc.invalidateQueries({queryKey:key}),onError:(e:any)=>toast.error(e.message)});
  const share=async()=>{if(!data)return;const lines=dayNames.map((name,i)=>`${name}: ${(data.votes||[]).filter((v:any)=>v.day_of_week===i).length}`).join('\n');const text=`TEAMUP · ${data.poll.title||'סקר זמינות'}\nשבוע: ${formatWeek(data.poll.week_start)}\n${lines}\nלא יכולים: ${data.responses.length}\nממתינים לתשובה: ${pending.length}`;try{if(navigator.share)await navigator.share({title:data.poll.title||'סקר TEAMUP',text});else{await navigator.clipboard.writeText(text);toast.success('סיכום הסקר הועתק')}}catch{}};
  return <div className="space-y-5">
-  <div className="page-heading"><div><p>אפשר לפתוח כמה סקרים גם באותו שבוע</p><h1>סקרי זמינות</h1></div><Badge>מתעדכן בלייב</Badge></div>
+  <div className="page-heading"><div><p>אפשר לפתוח כמה סקרים גם באותו שבוע</p><h1 data-tour="heading">סקרי זמינות</h1></div><Badge>מתעדכן בלייב</Badge></div>
   {pollsLoading&&<Card>טוען סקרים...</Card>}
   {!pollsLoading&&!polls.length&&<Card className="empty-state"><CalendarCheck size={34}/><h2>אין עדיין סקרים</h2><p>מנהל הקבוצה יכול לפתוח סקר חדש ממרכז הניהול.</p></Card>}
   {!!polls.length&&<Card className="poll-switcher"><div><small>הסקר שמוצג עכשיו</small><strong>{selectedPoll?.title||'סקר זמינות'}</strong></div><div className="poll-select-wrap"><ChevronDown size={17}/><select value={selectedPoll?.id||''} onChange={e=>setParams({poll:e.target.value})}>{polls.map((p:any)=><option key={p.id} value={p.id}>{p.title||'סקר זמינות'} · {formatWeek(p.week_start)} · {isPollPast(p.week_start)?'ההצבעה עברה':p.status==='open'?'פתוח':'סגור'}</option>)}</select></div></Card>}

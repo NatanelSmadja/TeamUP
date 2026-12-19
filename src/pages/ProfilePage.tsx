@@ -147,15 +147,15 @@ export default function ProfilePage() {
         </div>
         <div className="profile-identity-copy">
           <span className="profile-eyebrow">הפרופיל שלי</span>
-          <h1>{displayName}</h1>
+          <h1 data-tour="heading">{displayName}</h1>
           <p>{groupName}</p>
           <div className="profile-identity-tags">
             {f.preferred_positions.map((position) => <span key={position}>{positionName(position)}</span>)}
             <span>{footName(f.preferred_foot)}</span>
           </div>
-          {profile && <Link to={`/players/${profile.id}`} className="profile-card-link">לכרטיס השחקן המלא <ChevronLeft size={18}/></Link>}
+          {profile && <Link to={`/players/${profile.id}`} data-tour="profile-card" className="profile-card-link">לכרטיס השחקן המלא <ChevronLeft size={18}/></Link>}
         </div>
-        <div className="profile-completeness">
+        <div data-tour="profile-completion" className="profile-completeness">
           <div><span>הפרופיל שלך</span><strong>{completeness}%</strong></div>
           <i><b style={{width: `${completeness}%`}} /></i>
           <small>{completeness === 100 ? 'הכול מוכן למשחק' : 'השלם את הפרטים כדי שהקבוצה תכיר אותך'}</small>
@@ -169,7 +169,7 @@ export default function ProfilePage() {
             <div><span>01</span><h2>פרטים אישיים</h2></div>
             <p>המידע שמופיע בהרשמות, בחלוקת קבוצות ובדירוגים.</p>
           </header>
-          <div className="form-grid">
+          <div data-tour="profile-name" className="form-grid">
             <div>
               <FieldHelp title="שם פרטי">השם שיופיע ברחבי הקבוצה.</FieldHelp>
               <Input value={f.first_name} onChange={(e) => setF({...f, first_name: e.target.value})} autoComplete="given-name" />
@@ -179,7 +179,7 @@ export default function ProfilePage() {
               <Input value={f.last_name} onChange={(e) => setF({...f, last_name: e.target.value})} autoComplete="family-name" />
             </div>
           </div>
-          <div className="profile-birth-field">
+          <div data-tour="profile-birth" className="profile-birth-field">
             <FieldHelp title="תאריך לידה">משמש להצגת גיל נכון בכרטיס השחקן.</FieldHelp>
             <Input type="date" value={f.birth_date} onChange={(e) => setF({...f, birth_date: e.target.value})} />
           </div>
@@ -189,7 +189,7 @@ export default function ProfilePage() {
             <div><span>02</span><h2>סגנון משחק</h2></div>
             <p>העמדה הראשונה שתבחר תופיע כעמדה הראשית שלך.</p>
           </header>
-          <div className="choice-grid profile-position-grid">
+          <div data-tour="profile-position" className="choice-grid profile-position-grid">
             {positions.map(([value, label]) => (
               <button
                 title={`בחירת ${label}`}
@@ -204,7 +204,7 @@ export default function ProfilePage() {
               </button>
             ))}
           </div>
-          <div className="profile-foot-field">
+          <div data-tour="profile-foot" className="profile-foot-field">
             <FieldHelp title="רגל מועדפת">באיזו רגל נוח לך יותר לשחק?</FieldHelp>
             <Select value={f.preferred_foot} onChange={(e) => setF({...f, preferred_foot: e.target.value})}>
               <option value="right">ימין</option>
@@ -212,7 +212,7 @@ export default function ProfilePage() {
               <option value="both">שתיהן</option>
             </Select>
           </div>
-          <div className="profile-save-row">
+          <div data-tour="profile-save" className="profile-save-row">
             <span>{dirty ? 'יש שינויים שעדיין לא נשמרו' : 'הפרטים מעודכנים'}</span>
             <Button onClick={save} disabled={!dirty || saving}>{saving ? 'שומר...' : 'שמירת שינויים'}</Button>
           </div>
@@ -224,7 +224,7 @@ export default function ProfilePage() {
             <Badge>{pushLabel}</Badge>
           </header>
           <p className="section-help">בחר אילו שירותים להפעיל במכשיר הנוכחי.</p>
-          <div className="settings-actions">
+          <div data-tour="profile-device" className="settings-actions">
             <Button variant="secondary" onClick={install} title="התקנת TEAMUP במסך הבית"><Download size={18}/>הוספה למסך הבית</Button>
             <Button variant="secondary" onClick={update} title="בדיקה אם פורסמה גרסה חדשה"><RefreshCw size={18}/>בדיקת עדכון</Button>
             <Button

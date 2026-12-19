@@ -18,6 +18,7 @@ import {
   UserRound,
   X,
   Zap,
+  CircleHelp,
 } from 'lucide-react';
 import {NavLink, Outlet, useLocation, useNavigate} from 'react-router-dom';
 import {cn} from '../lib/utils';
@@ -31,6 +32,7 @@ import {syncExistingPushSubscription} from '../lib/pushNotifications';
 import RouteMotion from './RouteMotion';
 import MatchJourneyBar from './MatchJourneyBar';
 import ThemeToggle from './ThemeToggle';
+import {launchTutorial} from './Onboarding';
 
 const base = [
   ['/', 'בית', Home],
@@ -70,6 +72,7 @@ export default function Layout() {
     if (canManage(g)) next.push(['/admin', 'ניהול קבוצה', Shield]);
     if (canManage(g, 'manage_members')) next.push(['/group-settings', 'הגדרות קבוצה', Settings]);
     if (isSystemAdmin(profile)) next.push(['/system-admin', 'מערכת', Database]);
+    next.push(['/help', 'עזרה והדרכה', CircleHelp]);
     return next;
   }, [g, profile]);
 
@@ -79,7 +82,7 @@ export default function Layout() {
   const navSections = [
     {label: 'המגרש', paths: ['/', '/matches', '/availability']},
     {label: 'הקבוצה', paths: ['/squad', '/stats', '/ratings', '/activity', '/groups']},
-    {label: 'ניהול', paths: ['/admin', '/group-settings', '/system-admin']},
+    {label: 'ניהול', paths: ['/admin', '/group-settings', '/system-admin', '/help']},
   ].map((section) => ({...section, links: links.filter(([to]) => section.paths.includes(to))})).filter((section) => section.links.length);
 
   useEffect(() => {
@@ -111,7 +114,7 @@ export default function Layout() {
             <small>קבוצות, משחקים ואנשים</small>
           </div>
         </div>
-        <nav aria-label="ניווט ראשי">
+        <nav data-tour="navigation" aria-label="ניווט ראשי">
           {navSections.map((section) => <section className="sidebar-nav-section" key={section.label}>
             <small>{section.label}</small>
             {section.links.map(([to, label, Icon]) => (
@@ -153,7 +156,7 @@ export default function Layout() {
           </div>
           <div className="topbar-actions">
             <ThemeToggle inline />
-            <NotificationCenter />
+            <span data-tour="notifications"><NotificationCenter /></span>
             <NavLink to="/profile" className="profile-chip">
               <UserRound size={19} />
               {profile?.first_name || 'פרופיל'}
@@ -172,7 +175,7 @@ export default function Layout() {
           </button>
           <div className="mobile-top-actions">
             <ThemeToggle inline />
-            <NotificationCenter />
+            <span data-tour="notifications"><NotificationCenter /></span>
             <NavLink to="/profile" className="mobile-avatar" aria-label="פרופיל">
               <PlayerAvatar profile={profile} className="avatar-fill"/>
             </NavLink>
@@ -197,9 +200,10 @@ export default function Layout() {
           )}
         </header>
 
-        <AppInstallBanner />
+        <div data-tour="install"><AppInstallBanner /></div>
         <MatchJourneyBar />
-        <main className="page-wrap">
+        <button className="context-help" onClick={() => { const map: Record<string,string> = {"/":"dashboard","/matches":"registration","/availability":"availability","/squad":"squad","/stats":"stats","/ratings":"ratings","/admin":"admin-matches","/group-settings":"admin-group"}; launchTutorial(map[location.pathname] || "start"); }} aria-label="הדרכה למסך זה" title="הדרכה למסך זה"><CircleHelp size={18}/></button>
+        <main className="page-wrap" data-tour="page">
           <RouteMotion routeKey={location.pathname}>
             <Outlet />
           </RouteMotion>
@@ -215,7 +219,7 @@ export default function Layout() {
         )}
       </div>
 
-      <nav className="mobile-nav safe-bottom">
+      <nav data-tour="mobile-navigation" className="mobile-nav safe-bottom">
         {primaryMobile.map(([to, label, Icon]) => (
           <NavLink key={to} to={to} end={to === '/'} className={({isActive}) => cn('mobile-link', isActive && 'active')}>
             <Icon size={21} />

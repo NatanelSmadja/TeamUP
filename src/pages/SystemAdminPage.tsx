@@ -161,7 +161,7 @@ export default function SystemAdminPage() {
       <div className="page-heading system-admin-heading">
         <div>
           <p>בקרה טכנית על הפלטפורמה</p>
-          <h1>מערכת ניהול</h1>
+          <h1 data-tour="heading">מערכת ניהול</h1>
         </div>
         <Database />
       </div>

@@ -102,7 +102,7 @@ export default function StatsPage() {
     <Card className="stats-hero stats-hero-v2">
       <div>
         <span className="stats-eyebrow">תמונת מצב קבוצתית</span>
-        <h1>המספרים של {g?.group.name}</h1>
+        <h1 data-tour="heading">המספרים של {g?.group.name}</h1>
         <p>רק משחקים שהסתיימו, שערים מאושרים וזכיית MVP אחת למשחק.</p>
       </div>
       <div className="stats-hero-numbers"><span><strong>{rows.length}</strong>שחקנים פעילים</span><span><strong>{totalAppearances}</strong>סך הופעות</span><span><strong>{byOverall.length}</strong>שחקנים עם הישגים</span></div>

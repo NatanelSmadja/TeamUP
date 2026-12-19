@@ -620,7 +620,7 @@ export default function MatchPage() {
               <Button type="submit" disabled={renameMatch.isPending || matchTitle.trim().length < 2}><Save size={17}/>{renameMatch.isPending ? 'שומר...' : 'שמירה'}</Button>
               <Button type="button" variant="ghost" disabled={renameMatch.isPending} onClick={() => {setEditingTitle(false);setMatchTitle(match.title)}}><X size={17}/>ביטול</Button>
             </form> : <div className="match-title-row">
-              <h1>{match.title}</h1>
+              <h1 data-tour="match-title">{match.title}</h1>
               {canEditMatch && <button type="button" className="match-title-edit" title="עריכת שם המשחק" aria-label="עריכת שם המשחק" onClick={() => {setMatchTitle(match.title);setEditingTitle(true)}}><Pencil size={17}/></button>}
             </div>}
             <div className="match-detail-list">
@@ -724,7 +724,7 @@ export default function MatchPage() {
       <section className="match-roster-grid">
         <Card className="match-roster-card">
           <div className="section-title">
-            <div className="roster-heading"><span className="roster-heading-icon"><Users size={19}/></span><div><h2>{canManageAttendance || matchStarted ? 'משתתפים ונוכחות' : 'רשימת המשתתפים'}</h2><p>{canManageAttendance || matchStarted ? 'סימון הנוכחות קובע מי יוכל להשתתף בדירוג ובדיווחי השערים.' : 'השחקנים שמקומם במשחק אושר.'}</p></div></div>
+            <div data-tour="match-roster" className="roster-heading"><span className="roster-heading-icon"><Users size={19}/></span><div><h2>{canManageAttendance || matchStarted ? 'משתתפים ונוכחות' : 'רשימת המשתתפים'}</h2><p>{canManageAttendance || matchStarted ? 'סימון הנוכחות קובע מי יוכל להשתתף בדירוג ובדיווחי השערים.' : 'השחקנים שמקומם במשחק אושר.'}</p></div></div>
             <Badge>{participantCount}/{match.capacity}</Badge>
           </div>
           {attendanceIsEditable && (
@@ -767,7 +767,7 @@ export default function MatchPage() {
         </Card>
         <Card className="match-waitlist-card">
           <div className="section-title">
-            <div className="roster-heading"><span className="roster-heading-icon wait"><Clock3 size={19}/></span><div><h2>רשימת המתנה</h2><p>הסדר מתעדכן אוטומטית כשמתפנה מקום.</p></div></div>
+            <div className="roster-heading"><span data-tour="match-waitlist" className="roster-heading-icon wait"><Clock3 size={19}/></span><div><h2>רשימת המתנה</h2><p>הסדר מתעדכן אוטומטית כשמתפנה מקום.</p></div></div>
             <Badge>{wait.length}</Badge>
           </div>
           <div className="waitlist-rows">

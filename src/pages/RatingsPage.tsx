@@ -138,7 +138,7 @@ export default function RatingsPage() {
     <section className="ratings-hero-v2">
       <div>
         <span>אחרי המשחק</span>
-        <h1>דירוגים ו־MVP</h1>
+        <h1 data-tour="heading">דירוגים ו־MVP</h1>
         <p>מדרגים רק את מי ששיחק איתך. השחקנים רואים ממוצעים בלבד.</p>
       </div>
       {active && <div className="ratings-progress-ring" style={{'--rating-progress': `${progress * 3.6}deg`} as CSSProperties}>

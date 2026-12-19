@@ -4,6 +4,7 @@ import {AuthProvider,useAuth} from './contexts/AuthContext';
 import {useGroup} from './hooks/useGroup';
 import Layout from './components/Layout';
 import AuthPage from './pages/AuthPage';
+import Onboarding from './components/Onboarding';
 
 const HomePage=lazy(()=>import('./pages/HomePage'));
 const MatchesPage=lazy(()=>import('./pages/MatchesPage'));
@@ -21,8 +22,9 @@ const GroupsPage=lazy(()=>import('./pages/GroupsPage'));
 const GroupSettingsPage=lazy(()=>import('./pages/GroupSettingsPage'));
 const SystemAdminPage=lazy(()=>import('./pages/SystemAdminPage'));
 const InvitePage=lazy(()=>import('./pages/InvitePage'));
+const HelpPage=lazy(()=>import('./pages/HelpPage'));
 
 function Loader({text='טוענים את TEAMUP...'}:{text?:string}){return <div className="app-loader"><div><span/><strong>TEAMUP</strong><p>{text}</p></div></div>}
 function RequireGroup({children}:{children:React.ReactNode}){const g=useGroup();const pending=localStorage.getItem('teamup_pending_group');if(g.isLoading||(!!pending&&g.isFetching))return <Loader text="טוענים את הקבוצות שלך..."/>;if(!g.memberships.length)return <Navigate to="/groups" replace/>;return <>{children}</>}
-function Router(){const {user,loading,passwordRecovery}=useAuth();if(loading)return <Loader text="מכינים את המגרש..."/>;if(passwordRecovery||!user)return <AuthPage/>;return <Suspense fallback={<Loader/>}><Routes><Route path="groups" element={<GroupsPage/>}/><Route path="join/:code" element={<InvitePage/>}/><Route element={<RequireGroup><Layout/></RequireGroup>}><Route index element={<HomePage/>}/><Route path="availability" element={<AvailabilityPage/>}/><Route path="squad" element={<SquadPage/>}/><Route path="players/:id" element={<PlayerPage/>}/><Route path="ratings" element={<RatingsPage/>}/><Route path="stats" element={<StatsPage/>}/><Route path="activity" element={<ActivityPage/>}/><Route path="history" element={<HistoryPage/>}/><Route path="matches" element={<MatchesPage/>}/><Route path="matches/:id" element={<MatchPage/>}/><Route path="admin" element={<AdminPage/>}/><Route path="group-settings" element={<GroupSettingsPage/>}/><Route path="system-admin" element={<SystemAdminPage/>}/><Route path="profile" element={<ProfilePage/>}/></Route><Route path="*" element={<Navigate to="/"/>}/></Routes></Suspense>}
-export default function App(){return <AuthProvider><Router/></AuthProvider>}
+function Router(){const {user,loading,passwordRecovery}=useAuth();if(loading)return <Loader text="מכינים את המגרש..."/>;if(passwordRecovery||!user)return <AuthPage/>;return <Suspense fallback={<Loader/>}><Routes><Route path="groups" element={<GroupsPage/>}/><Route path="join/:code" element={<InvitePage/>}/><Route element={<RequireGroup><Layout/></RequireGroup>}><Route index element={<HomePage/>}/><Route path="help" element={<HelpPage/>}/><Route path="availability" element={<AvailabilityPage/>}/><Route path="squad" element={<SquadPage/>}/><Route path="players/:id" element={<PlayerPage/>}/><Route path="ratings" element={<RatingsPage/>}/><Route path="stats" element={<StatsPage/>}/><Route path="activity" element={<ActivityPage/>}/><Route path="history" element={<HistoryPage/>}/><Route path="matches" element={<MatchesPage/>}/><Route path="matches/:id" element={<MatchPage/>}/><Route path="admin" element={<AdminPage/>}/><Route path="group-settings" element={<GroupSettingsPage/>}/><Route path="system-admin" element={<SystemAdminPage/>}/><Route path="profile" element={<ProfilePage/>}/></Route><Route path="*" element={<Navigate to="/"/>}/></Routes></Suspense>}
+export default function App(){return <AuthProvider><Router/><Onboarding/></AuthProvider>}

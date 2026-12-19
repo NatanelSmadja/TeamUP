@@ -52,11 +52,11 @@ export default function ProfileAvatarEditor({profile,onSaved}: {profile: Profile
     } catch(error: any) {toast.error(error.message || 'לא הצלחנו להסיר את התמונה');}
     finally {setBusy(false);}
   };
-  return <section className="profile-avatar-editor" aria-label="תמונת פרופיל" aria-busy={busy}>
+  return <section data-tour="profile-avatar" className="profile-avatar-editor" aria-label="תמונת פרופיל" aria-busy={busy}>
     {draft ? <img className="profile-avatar-preview" src={draft.url} alt="תצוגה מקדימה של תמונת הפרופיל"/> : <PlayerAvatar profile={profile} className="profile-avatar-preview"/>}
     <div><h3>תמונת פרופיל</h3><p>התמונה תופיע במקום האות לצד השם שלך.</p><p>JPG, PNG או WebP עד 10MB. אנחנו מקטינים לפני ההעלאה, עד 50KB בלבד.</p>
       <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" aria-label="בחירת תמונת פרופיל" onChange={choose} disabled={busy} hidden/>
-      <div className="profile-avatar-actions">
+      <div data-tour="avatar-actions" className="profile-avatar-actions">
         <Button variant="secondary" onClick={() => input.current?.click()} disabled={busy}>{busy ? 'מעבד...' : 'בחירת תמונה'}</Button>
         {draft && <><Button onClick={save} disabled={busy}>שמירת התמונה</Button><Button variant="ghost" onClick={() => setDraft(null)} disabled={busy}>ביטול</Button></>}
         {profile.avatar_url && !draft && <Button variant="ghost" onClick={remove} disabled={busy}>הסרת תמונה</Button>}

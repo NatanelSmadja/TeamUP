@@ -107,7 +107,7 @@ export default function HomePage() {
 
   return <div className="home-command">
     <header className="home-welcome">
-      <div><p>{g?.group.name || 'הקבוצה שלי'}</p><h1>{greeting}, {profile?.first_name || 'שחקן'}</h1><span>כל מה שצריך לקראת המשחק הבא מחכה לך כאן.</span></div>
+      <div><p>{g?.group.name || 'הקבוצה שלי'}</p><h1 data-tour="heading">{greeting}, {profile?.first_name || 'שחקן'}</h1><span>כל מה שצריך לקראת המשחק הבא מחכה לך כאן.</span></div>
       <div className="home-today"><CalendarDays size={18}/><span>{todayLabel}</span></div>
     </header>
 
@@ -121,19 +121,19 @@ export default function HomePage() {
       </Card>}
 
       <section className="home-focus-grid">
-        {featured ? <Card className="home-next-match" style={{'--club-color': g?.group.theme_color || '#4f8cff'} as React.CSSProperties}>
+        {featured ? <Card data-tour="home-next-match" className="home-next-match" style={{'--club-color': g?.group.theme_color || '#4f8cff'} as React.CSSProperties}>
           <div className="home-next-top"><div><span className="home-live-dot"/><small>המשחק הבא</small><Badge>{statusLabel(featured.status)}</Badge></div><span className={`home-my-status ${myReg?.registration_status === 'confirmed' ? 'confirmed' : myReg?.registration_status === 'waitlisted' ? 'waiting' : ''}`}>{myReg?.registration_status === 'confirmed' ? '✓ אתה בפנים' : myReg?.registration_status === 'waitlisted' ? 'בהמתנה' : 'לא נרשמת'}</span></div>
           <div className="home-next-content">
             <div className="home-next-date"><strong>{matchDate(featured.match_date, {day: '2-digit'})}</strong><span>{matchDate(featured.match_date, {month: 'short'})}</span></div>
             <div className="home-next-copy"><h2>{featured.title}</h2><div><span><CalendarDays/>{matchDate(featured.match_date, {weekday: 'long'})}</span><span><Clock/>{featured.start_time.slice(0, 5)}</span><span><MapPin/>{featured.location || 'המיקום יעודכן'}</span></div></div>
           </div>
-          <div className="home-registration"><div><span><Users size={17}/><strong>{confirmed}</strong> מתוך {featured.capacity}</span><small>{spotsLeft ? `${spotsLeft} מקומות נותרו` : waiting ? `${waiting} שחקנים ממתינים` : 'ההרשמה מלאה'}</small></div><div><i style={{width: `${Math.min(100, (confirmed / Math.max(featured.capacity, 1)) * 100)}%`}}/></div></div>
+          <div data-tour="home-registration" className="home-registration"><div><span><Users size={17}/><strong>{confirmed}</strong> מתוך {featured.capacity}</span><small>{spotsLeft ? `${spotsLeft} מקומות נותרו` : waiting ? `${waiting} שחקנים ממתינים` : 'ההרשמה מלאה'}</small></div><div><i style={{width: `${Math.min(100, (confirmed / Math.max(featured.capacity, 1)) * 100)}%`}}/></div></div>
           <div className="home-next-footer"><Link to={`/matches/${featured.id}`}><Button>{featuredAction}<ArrowLeft size={17}/></Button></Link><Link to="/matches">כל המשחקים</Link></div>
-        </Card> : <Card className="home-no-match"><CalendarDays size={34}/><div><small>השבוע שלך פנוי</small><h2>אין כרגע משחק קרוב</h2><p>משחק חדש או סקר זמינות יופיעו כאן ברגע שייפתחו.</p></div><Link to="/availability"><Button variant="secondary">לסקרי הזמינות</Button></Link></Card>}
+        </Card> : <Card data-tour="home-no-match" className="home-no-match"><CalendarDays size={34}/><div><small>השבוע שלך פנוי</small><h2>אין כרגע משחק קרוב</h2><p>משחק חדש או סקר זמינות יופיעו כאן ברגע שייפתחו.</p></div><Link to="/availability"><Button variant="secondary">לסקרי הזמינות</Button></Link></Card>}
 
-        <Card className="home-player-pulse">
+        <Card data-tour="home-player-pulse" className="home-player-pulse">
           <div className="home-pulse-head"><div><small>העונה שלך</small><h2>המספרים שלי</h2></div><Link to={user ? `/players/${user.id}` : '/profile'}>לכרטיס השחקן <ArrowLeft size={15}/></Link></div>
-          <div className="home-personal-stats">
+          <div data-tour="home-personal-stats" className="home-personal-stats">
             <Link to="/history"><CalendarDays/><strong>{data?.me?.games || 0}</strong><span>משחקים</span></Link>
             <Link to="/stats"><Goal/><strong>{data?.goals || 0}</strong><span>שערים</span></Link>
             <Link to="/stats"><Star/><strong>{data?.me?.rating?.toFixed(1) || '3.0'}</strong><span>דירוג</span></Link>
@@ -143,10 +143,10 @@ export default function HomePage() {
         </Card>
       </section>
 
-      <section className="home-team-insights">
+      <section data-tour="home-team-insights" className="home-team-insights">
         <div className="home-insights-heading"><div><small>הקבוצה במספרים</small><h2>תמונת הקבוצה</h2><p>המובילים והכובשים, לפי המשחקים שהושלמו והשערים שאושרו.</p></div><Link to="/stats">לכל הסטטיסטיקות <ArrowLeft size={16}/></Link></div>
         <div className="home-insights-grid">
-          <Card className="home-scorers-chart">
+          <Card data-tour="home-scorers-chart" className="home-scorers-chart">
             <div className="home-chart-title"><div><Goal size={20}/><span><small>כל הזמנים</small><strong>כובשים מובילים</strong></span></div><Badge>5 מובילים</Badge></div>
             <div className="home-chart-bars">
               {data?.goalLeaders.slice(0, 5).map((player: any, index: number) => <Link to={`/players/${player.user_id}`} key={player.user_id} className={index === 0 ? 'leader' : ''}>
@@ -156,16 +156,16 @@ export default function HomePage() {
             </div>
             <GoalScorersDialog title="כובשים מובילים · כל הזמנים" rows={data?.goalLeaders || []}/>
           </Card>
-          <div className="home-standouts">
+          <div data-tour="home-standouts" className="home-standouts">
             <Card className="home-standout goal-king"><div className="home-standout-icon"><Crown/></div><div><small>מלך השערים</small><h3>{topScorer ? `${topScorer.first_name} ${topScorer.last_name}` : 'הכתר עדיין פנוי'}</h3><p>{topScorer ? `${topScorer.goals} שערים מאושרים` : 'הכובש הראשון יופיע כאן'}</p></div>{topScorer && <Link to={`/players/${topScorer.user_id}`}><ArrowLeft/></Link>}</Card>
             <Card className="home-standout team-leader"><div className="home-standout-icon"><Trophy/></div><div><small>מוביל בהישגים</small><h3>{data?.leader ? fullName(data.leader.profiles) : 'עוד אין מוביל'}</h3><p>{data?.leader ? `${data.leader.ratingCount} דירוגים · ${data.leader.games} משחקים · ${data.leader.goals} שערים · ${data.leader.mvp} זכיות MVP` : 'הנתונים יופיעו לאחר משחקים ודירוגים'}</p></div>{data?.leader && <Link to={`/players/${data.leader.user_id}`}><ArrowLeft/></Link>}</Card>
           </div>
         </div>
       </section>
 
-      <details className="home-more-section">
+      <details data-tour="home-more-section" className="home-more-section">
         <summary>עוד מהקבוצה <span>משחקים נוספים, זמינות ופעילות</span></summary>
-      <section className="home-secondary-grid">
+      <section data-tour="home-secondary-grid" className="home-secondary-grid">
         <Card className="home-compact-card">
           <div className="section-title"><h2><CalendarDays size={18}/>בהמשך השבוע</h2><Link to="/matches">הכול</Link></div>
           <div className="home-upcoming-list">
@@ -190,7 +190,7 @@ export default function HomePage() {
       </section>
       </details>
 
-      {manager && g && <Card className="home-manager-overview"><div><ShieldCheck size={19}/><span><small>תצוגת מנהל</small><strong>מצב הקבוצה</strong></span></div><GroupDashboardCard groupId={g.group.id}/><Link to="/admin">למרכז הניהול <ArrowLeft size={16}/></Link></Card>}
+      {manager && g && <Card data-tour="home-manager-overview" className="home-manager-overview"><div><ShieldCheck size={19}/><span><small>תצוגת מנהל</small><strong>מצב הקבוצה</strong></span></div><GroupDashboardCard groupId={g.group.id}/><Link to="/admin">למרכז הניהול <ArrowLeft size={16}/></Link></Card>}
     </>}
   </div>;
 }
